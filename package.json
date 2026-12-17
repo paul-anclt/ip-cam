@@ -1,0 +1,21 @@
+{
+  "name": "webcam-obs",
+  "version": "1.0.0",
+  "description": "Envoie la caméra d'un téléphone vers OBS en WebRTC sur le réseau local",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}

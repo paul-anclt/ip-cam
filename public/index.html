@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam OBS : tableau de bord</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dash">
+<main>
+  <h1>Webcam → OBS</h1>
+  <p class="muted">Le serveur tourne. Laissez sa fenêtre ouverte.</p>
+
+  <section class="panel">
+    <h2>1. Connecter le téléphone</h2>
+    <div class="grid">
+      <div class="qr"><img id="qr" alt="QR code de la page caméra"></div>
+      <div>
+        <p>Téléphone sur le <b>même Wi-Fi</b> que ce PC. Scannez le QR code, ou tapez dans Chrome :</p>
+        <p><code id="sendUrl">…</code> <button class="copy" data-copy="sendUrl">Copier</button></p>
+        <p>
+          <label for="ip">Adresse du PC</label>
+          <select id="ip"></select>
+        </p>
+        <p>
+          <label for="camName">Nom de la caméra</label>
+          <input id="camName" value="telephone" maxlength="32" style="max-width:260px">
+        </p>
+        <p class="muted">La première fois, Chrome affiche « Votre connexion n'est pas privée » : c'est normal, le certificat est créé par ce PC.
+          Touchez <b>Paramètres avancés</b> puis <b>Continuer vers le site</b>, et autorisez la caméra.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Ajouter dans OBS</h2>
+    <ol>
+      <li>Sources → <b>+</b> → <b>Navigateur</b>.</li>
+      <li>URL : <code id="viewUrl">…</code> <button class="copy" data-copy="viewUrl">Copier</button></li>
+      <li>Largeur et hauteur : la résolution choisie sur le téléphone (ex. 1280 × 720).</li>
+      <li>Cocher <b>Contrôler l'audio via OBS</b> si vous activez le micro du téléphone (ajoutez alors <code>&amp;audio=1</code> à l'URL).</li>
+      <li>Ne pas cocher « Arrêter la source quand elle n'est pas visible » : la reconnexion serait plus lente.</li>
+    </ol>
+    <p class="muted">Options d'URL : <code>&amp;fit=cover</code> remplit le cadre, <code>&amp;mirror=1</code> effet miroir,
+      <code>&amp;status=1</code> affiche l'état de la connexion pour les réglages.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Caméras</h2>
+    <ul class="cams" id="cams"><li class="muted">Aucune caméra pour l'instant.</li></ul>
+  </section>
+</main>
+<script src="common.js"></script>
+<script>
+'use strict';
+let info = null;
+const $ = (id) => document.getElementById(id);
+
+function camName() {
+  return ($('camName').value.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)) || 'telephone';
+}
+function render() {
+  if (!info) return;
+  const ip = $('ip').value || (info.ips[0] && info.ips[0].address) || location.hostname;
+  const sendUrl = `https://${ip}:${info.httpsPort}/send?cam=${camName()}`;
+  $('sendUrl').textContent = sendUrl;
+  $('viewUrl').textContent = `http://localhost:${info.httpPort}/view?cam=${camName()}`;
+  $('qr').src = '/api/qr?text=' + encodeURIComponent(sendUrl);
+}
+
+fetch('/api/info').then((r) => r.json()).then((i) => {
+  info = i;
+  const sel = $('ip');
+  for (const a of i.ips) {
+    const o = document.createElement('option');
+    o.value = a.address;
+    o.textContent = `${a.address} (${a.name})`;
+    sel.appendChild(o);
+  }
+  if (!i.ips.length) {
+    const o = document.createElement('option');
+    o.textContent = 'Aucune adresse réseau détectée';
+    sel.appendChild(o);
+  }
+  render();
+});
+$('ip').addEventListener('change', render);
+$('camName').addEventListener('input', render);
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button.copy');
+  if (!b) return;
+  const text = $(b.dataset.copy).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    b.textContent = 'Copié';
+    setTimeout(() => (b.textContent = 'Copier'), 1200);
+  });
+});
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+new Signaling({
+  join: { role: 'dashboard' },
+  onState() {},
+  onMessage(msg) {
+    if (msg.type !== 'rooms') return;
+    const ul = $('cams');
+    if (!msg.rooms.length) { ul.innerHTML = '<li class="muted">Aucune caméra pour l\'instant.</li>'; return; }
+    ul.innerHTML = msg.rooms.map((r) => {
+      const s = r.stats;
+      const stats = s ? `${s.w}×${s.h} · ${s.fps} i/s · ${(s.kbps / 1000).toFixed(1)} Mb/s · ${esc(s.codec)}${s.rtt != null ? ` · ${s.rtt} ms` : ''}${s.limit ? ` · limité par ${esc(s.limit)}` : ''}` : '';
+      const url = info ? `http://localhost:${info.httpPort}/view?cam=${esc(r.cam)}` : '';
+      return `<li><span class="dot ${r.sender ? 'on' : ''}"></span><b>${esc(r.cam)}</b>
+        <span class="muted">${r.sender ? esc((r.senderInfo && r.senderInfo.device) || 'connectée') : 'téléphone absent'} · ${r.viewers} affichage(s) OBS</span>
+        ${stats ? `<div class="muted" style="margin:4px 0 0 15px">${stats}</div>` : ''}
+        ${url ? `<div style="margin:4px 0 0 15px"><code>${url}</code></div>` : ''}</li>`;
+    }).join('');
+  },
+});
+</script>
+</body>
+</html>

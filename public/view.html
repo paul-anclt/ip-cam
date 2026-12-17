@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam OBS : affichage</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #stage { position: fixed; inset: 0; }
+  #stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+  body.cover #stage video { object-fit: cover; }
+  body.mirror #stage video { transform: scaleX(-1); }
+  #status {
+    position: fixed; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 6px;
+    font: 600 14px/1.2 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.6);
+    display: none; white-space: pre;
+  }
+  body.show-status #status { display: block; }
+  #placeholder {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    font: 600 28px system-ui, sans-serif; color: rgba(255,255,255,.75); text-align: center;
+  }
+  body.placeholder #placeholder { display: flex; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="placeholder"></div>
+<div id="status"></div>
+<script src="common.js"></script>
+<script src="view.js"></script>
+</body>
+</html>

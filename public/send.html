@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>Webcam OBS : caméra</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="send">
+<main>
+  <div id="previewWrap">
+    <video id="preview" autoplay playsinline muted></video>
+    <div id="pill" class="pill wait">Démarrage…</div>
+    <div id="stats" class="stats"></div>
+    <button id="flip" class="round" title="Changer de caméra" aria-label="Changer de caméra">⟲</button>
+  </div>
+
+  <div id="error" class="error" hidden></div>
+
+  <section class="panel">
+    <div class="row">
+      <label for="cam">Nom de la caméra</label>
+      <input id="cam" maxlength="32" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <label for="device">Caméra</label>
+      <select id="device"></select>
+    </div>
+    <div class="row two">
+      <div>
+        <label for="res">Résolution</label>
+        <select id="res">
+          <option value="640x360">360p</option>
+          <option value="854x480">480p</option>
+          <option value="1280x720">720p</option>
+          <option value="1920x1080">1080p</option>
+          <option value="3840x2160">4K</option>
+        </select>
+      </div>
+      <div>
+        <label for="fps">Images/s</label>
+        <select id="fps">
+          <option value="24">24</option>
+          <option value="30">30</option>
+          <option value="60">60</option>
+        </select>
+      </div>
+    </div>
+    <div class="row two">
+      <div>
+        <label for="bitrate">Débit max</label>
+        <select id="bitrate">
+          <option value="1500">1,5 Mb/s</option>
+          <option value="3000">3 Mb/s</option>
+          <option value="5000">5 Mb/s</option>
+          <option value="8000">8 Mb/s</option>
+          <option value="12000">12 Mb/s</option>
+          <option value="20000">20 Mb/s</option>
+        </select>
+      </div>
+      <div>
+        <label for="codec">Codec</label>
+        <select id="codec">
+          <option value="auto">Auto</option>
+          <option value="H264">H.264</option>
+          <option value="VP8">VP8</option>
+          <option value="VP9">VP9</option>
+          <option value="AV1">AV1</option>
+        </select>
+      </div>
+    </div>
+    <div class="row two">
+      <div>
+        <label for="priority">Si le Wi-Fi faiblit</label>
+        <select id="priority">
+          <option value="maintain-framerate">Garder la fluidité</option>
+          <option value="balanced">Équilibré</option>
+          <option value="maintain-resolution">Garder la netteté</option>
+        </select>
+      </div>
+      <div>
+        <label for="mic">Micro</label>
+        <select id="mic">
+          <option value="off">Coupé</option>
+          <option value="on">Activé</option>
+        </select>
+      </div>
+    </div>
+    <div class="row checks">
+      <label><input type="checkbox" id="torch"> Lampe</label>
+      <label><input type="checkbox" id="hidePreview"> Masquer l'aperçu (économise la batterie)</label>
+    </div>
+    <p class="hint" id="obsHint"></p>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="send.js"></script>
+</body>
+</html>
